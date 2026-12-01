@@ -25,6 +25,9 @@
         "php": "^8.3",
         "flarum/core": "^2.0"
     },
+    "conflict": {
+        "ernestdefoe/wardrobe": "<1.1.7"
+    },
     "suggest": {
         "flarum/tags": "Medium chips above the gallery and the medium on each card.",
         "fof/upload": "Uploaded pictures become covers with exact sizes and small thumbnails.",

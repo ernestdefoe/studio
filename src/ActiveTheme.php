@@ -30,7 +30,7 @@ final class ActiveTheme
 {
     public const ID = 'ernestdefoe-studio';
 
-    private const REGISTRY = 'Ernestdefoe\\Wardrobe\\ThemeRegistry';
+    private const REGISTRY = 'ErnestDefoe\\Wardrobe\\ThemeRegistry';
 
     /**
      * Shared by every instance: the container makes a fresh one per resolve.
