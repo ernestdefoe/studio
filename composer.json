@@ -59,7 +59,17 @@
             "optional-dependencies": [
                 "fof-upload",
                 "flarum-tags",
-                "flarum-likes"
+                "flarum-likes",
+                "flarum/tags",
+                "fof/upload",
+                "ianm/follow-users",
+                "flarum/likes",
+                "fof/discussion-views",
+                "fof/forum-widgets-core",
+                "ernestdefoe/garage",
+                "ernestdefoe/projects",
+                "ernestdefoe/atrium",
+                "ernestdefoe/wardrobe"
             ]
         }
     },
