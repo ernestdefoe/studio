@@ -7,17 +7,14 @@
  * file that was distributed with this source code.
  */
 
-use ErnestDefoe\Studio\ActiveTheme;
 use ErnestDefoe\Studio\Api\DiscussionFields;
 use ErnestDefoe\Studio\Console\ForgetCoversCommand;
+use ErnestDefoe\Studio\Content;
 use ErnestDefoe\Studio\Listener\ForgetCover;
 use Flarum\Api\Resource\DiscussionResource;
 use Flarum\Extend;
-use Flarum\Frontend\Document;
 use Flarum\Post\Event as PostEvent;
-use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Contracts\Filesystem\Factory as Filesystem;
-use Psr\Http\Message\ServerRequestInterface;
 
 /*
  * A colour setting, as LESS will take it: a #hex, or the default.
@@ -31,36 +28,14 @@ return [
     (new Extend\Frontend('forum'))
         ->js(__DIR__.'/js/dist/forum.js')
         ->css(__DIR__.'/less/forum.less')
-        /*
-         * Stamped on <html> by the server, so the first paint already has the
-         * right fonts. CLOSURES, never strings: core calls whatever
-         * is_callable() accepts, and a string can name a PHP function.
-         */
-        ->content(function (Document $document, ServerRequestInterface $request) {
-            // A visitor Wardrobe is serving another theme gets none of this.
-            if (! resolve(ActiveTheme::class)->for($request)) {
-                return;
-            }
-
-            $settings = resolve(SettingsRepositoryInterface::class);
-            $fonts = (bool) $settings->get('ernestdefoe-studio.fonts', true);
-
-            $document->extraAttributes['data-studio-fonts'] = fn () => $fonts ? 'on' : 'off';
-
-            if ($fonts) {
-                // The two faces every page draws above the fold.
-                $assets = resolve(Filesystem::class)->disk('flarum-assets');
-
-                foreach (['schibsted-grotesk-latin-wght-normal', 'instrument-serif-latin-400-italic'] as $face) {
-                    $document->head[] = '<link rel="preload" href="'.e($assets->url('extensions/ernestdefoe-studio/fonts/'.$face.'.woff2')).'" as="font" type="font/woff2" crossorigin>';
-                }
-            }
-        }),
+        // Fonts stamped on <html> by the server, before first paint.
+        ->content(Content\Stamp::class),
 
     /*
      * Where the fonts are, as an absolute URL baked into the stylesheet: under
      * Wardrobe the stylesheet is served from its own path, where a relative
-     * url() 404s.
+     * url() 404s. resolve() because addCustomLessVariable() takes a plain
+     * callable that Flarum calls without the container.
      */
     (new Extend\Theme())
         ->addCustomLessVariable('studio-fonts', fn () => '"'.resolve(Filesystem::class)->disk('flarum-assets')->url('extensions/ernestdefoe-studio/fonts/').'"'),

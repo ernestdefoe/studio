@@ -60,9 +60,6 @@
                 "color": "#F3F2EF"
             },
             "optional-dependencies": [
-                "fof-upload",
-                "flarum-tags",
-                "flarum-likes",
                 "flarum/tags",
                 "fof/upload",
                 "ianm/follow-users",

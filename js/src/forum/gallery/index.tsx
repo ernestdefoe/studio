@@ -8,11 +8,12 @@ import classList from 'flarum/common/utils/classList';
 import type ItemList from 'flarum/common/utils/ItemList';
 import type Mithril from 'mithril';
 import Gallery from './Gallery';
-import { isDark, t } from '../util';
+import { has, isDark, t } from '../util';
 
 /** The forum's top-level tags, in the order the forum set: the medium chips. */
 function mediums(): any[] {
-  if (!app.store.all) return [];
+  // Tags is optional: has() looks in flarum.extensions.
+  if (!has('flarum-tags') || !app.store.all) return [];
 
   return app.store
     .all<any>('tags')
