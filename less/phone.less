@@ -16,8 +16,8 @@
 
   // Core runs its list edge to edge on phones; the gallery keeps the gutter.
   .DiscussionList.StudioGallery {
-    margin-left: 0;
-    margin-right: 0;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
   }
 
   // The sort and the actions share one row under the chips.
@@ -106,8 +106,8 @@
 
   .StudioStage-dots {
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     bottom: 12px;
     display: flex;
     justify-content: center;
@@ -175,7 +175,7 @@
       font-size: 12px;
 
       dd {
-        text-align: left;
+        text-align: start;
         font-weight: 700;
         margin-top: 2px;
       }

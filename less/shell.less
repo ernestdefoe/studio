@@ -19,7 +19,7 @@ html[data-theme] body {
 // leave room for core's back button at its left.
 @media @desktop-up {
   .App-header:has(.Navigation-back) > .container {
-    padding-left: 56px;
+    padding-inline-start: 56px;
   }
 }
 
@@ -172,8 +172,8 @@ html[data-theme] body {
 
   .Button--icon {
     width: 38px;
-    padding-left: 0;
-    padding-right: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
   }
 
   .Button:hover,
@@ -203,8 +203,8 @@ html[data-theme] body {
 @media (max-width: 1279.98px) {
   .Button.StudioMode {
     width: 38px;
-    padding-left: 0;
-    padding-right: 0;
+    padding-inline-start: 0;
+    padding-inline-end: 0;
 
     .Button-label {
       display: none;

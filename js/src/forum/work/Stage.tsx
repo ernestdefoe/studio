@@ -66,7 +66,9 @@ export default class Stage extends Component<StageAttrs> {
 
             if (count < 2 || start === null) return;
 
-            const dx = e.changedTouches[0].clientX - start;
+            // A swipe toward the start edge moves on: leftward, or rightward in a right-to-left forum.
+            const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';
+            const dx = (e.changedTouches[0].clientX - start) * (rtl ? -1 : 1);
 
             if (Math.abs(dx) > 40) {
               this.step(dx < 0 ? 1 : -1);
@@ -74,13 +76,11 @@ export default class Stage extends Component<StageAttrs> {
             }
           }}
           onkeydown={(e: KeyboardEvent) => {
-            if (e.key === 'ArrowRight') {
-              this.step(1);
-              e.preventDefault();
-            } else if (e.key === 'ArrowLeft') {
-              this.step(-1);
-              e.preventDefault();
-            }
+            if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+            // The arrow that points toward the next picture moves on: right, or left in a right-to-left forum.
+            const rtl = getComputedStyle(e.currentTarget as HTMLElement).direction === 'rtl';
+            this.step((e.key === 'ArrowRight') !== rtl ? 1 : -1);
+            e.preventDefault();
           }}
         >
           <a href={current.src} target="_blank" rel="noopener noreferrer" className="StudioStage-open">

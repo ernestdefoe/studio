@@ -25,14 +25,14 @@
     .Page-container.container {
       width: auto;
       max-width: none;
-      padding-left: 0;
-      padding-right: 24px;
+      padding-inline-start: 0;
+      padding-inline-end: 24px;
     }
 
     .Page-sidebar {
       margin-top: 0;
       align-self: stretch;
-      border-right: 1px solid var(--st-line);
+      border-inline-end: 1px solid var(--st-line);
       min-height: calc(100vh - var(--header-height, 52px));
     }
 
@@ -151,8 +151,8 @@
 
   .StudioCard-meta {
     position: absolute;
-    left: 0;
-    right: 0;
+    inset-inline-start: 0;
+    inset-inline-end: 0;
     bottom: 0;
     padding: 30px 12px 10px;
     background: linear-gradient(to top, rgba(8, 8, 10, 0.86), rgba(8, 8, 10, 0));

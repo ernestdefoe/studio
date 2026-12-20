@@ -29,8 +29,8 @@
 @media @desktop-hd {
   .DiscussionPage .Page-content {
     max-width: none;
-    margin-left: 0;
-    margin-right: 0;
+    margin-inline-start: 0;
+    margin-inline-end: 0;
   }
 }
 
@@ -69,7 +69,7 @@
   border-radius: 16px;
   padding: 22px;
   box-shadow: var(--st-shadow);
-  text-align: left;
+  text-align: start;
 }
 
 .StudioCreator-who {
@@ -139,7 +139,7 @@ html:not(#st-x) .StudioCreator-name > a {
   color: var(--st-ink);
   padding: 0;
   margin: 20px 0 8px;
-  text-align: left;
+  text-align: start;
   border: 0;
   box-shadow: none;
   min-height: 0;
@@ -227,7 +227,7 @@ html:not(#st-x) .StudioCreator-name > a {
 
   dd {
     margin: 0;
-    text-align: right;
+    text-align: end;
     color: var(--st-ink);
     min-width: 0;
     overflow-wrap: anywhere;
@@ -322,7 +322,7 @@ html:not(#st-x) .StudioCreator .Button.StudioCreator-link {
 .StudioWork {
   // No author column: the creator is in the card.
   --avatar-column-width: 0px;
-  padding-left: 0;
+  padding-inline-start: 0;
 
   .Post-header,
   .Post-side {
@@ -447,7 +447,7 @@ html:not(#st-x) .StudioCreator .Button.StudioCreator-link {
 .StudioStage-counter {
   position: absolute;
   bottom: 14px;
-  right: 14px;
+  inset-inline-end: 14px;
   background: rgba(22, 22, 26, 0.78);
   color: #ffffff;
   font-size: 13px;
@@ -472,12 +472,17 @@ html:not(#st-x) .StudioCreator .Button.StudioCreator-link {
     color: inherit;
   }
 
+  // The chevrons point the reading way: mirrored in a right-to-left forum, as core's back button is.
+  &:dir(rtl) .icon {
+    transform: rotateY(180deg);
+  }
+
   &--prev {
-    left: 12px;
+    inset-inline-start: 12px;
   }
 
   &--next {
-    right: 12px;
+    inset-inline-end: 12px;
   }
 }
 
