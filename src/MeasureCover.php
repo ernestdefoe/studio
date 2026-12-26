@@ -102,7 +102,10 @@ final class MeasureCover extends AbstractJob
                 'curl' => [CURLOPT_RESOLVE => [$host.':'.$port.':'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)]],
             ]);
         } catch (GuzzleException) {
-            // Also when it hung up at the limit: the size is in what has come.
+            // Also when it hung up at the limit: then the size is in what has come.
+            if ($data === '') {
+                return null;
+            }
         }
 
         if (! in_array($status, [200, 206], true) || $data === '') {
