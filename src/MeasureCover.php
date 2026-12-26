@@ -11,7 +11,12 @@ namespace ErnestDefoe\Studio;
 
 use Flarum\Queue\AbstractJob;
 use GuzzleHttp\Client;
+use GuzzleHttp\Exception\GuzzleException;
+use GuzzleHttp\Handler\CurlHandler;
+use GuzzleHttp\Psr7\FnStream;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Database\ConnectionInterface;
+use Psr\Http\Message\ResponseInterface;
 
 /**
  * Measures a cover hosted on another site, on the queue.
@@ -66,34 +71,41 @@ final class MeasureCover extends AbstractJob
         $port = (int) ($parts['port'] ?? ($scheme === 'https' ? 443 : 80));
         $ip = self::publicAddress($host);
 
-        if (! $ip || ! in_array($port, [80, 443, 8080, 8443], true)) {
+        if (! $ip || ! in_array($port, [80, 443, 8080, 8443], true) || ! function_exists('curl_init')) {
             return null;
         }
 
+        $status = 0;
+        $data = '';
+
         try {
-            $response = (new Client())->get($this->url, [
+            // cURL by name: Guzzle's own choice can be PHP's streams, which look
+            // the host up again instead of using the address that was checked.
+            (new Client(['handler' => new CurlHandler()]))->get($this->url, [
                 'allow_redirects' => false,
                 'connect_timeout' => 3,
                 'timeout' => 5,
-                'stream' => true,
                 'http_errors' => false,
+                // A proxy would look the host up again.
+                'proxy' => '',
+                'on_headers' => function (ResponseInterface $response) use (&$status) {
+                    $status = $response->getStatusCode();
+                },
+                // Taking less than it was given makes cURL hang up.
+                'sink' => FnStream::decorate(Utils::streamFor(''), ['write' => function (string $part) use (&$data): int {
+                    $part = substr($part, 0, self::BYTES - strlen($data));
+                    $data .= $part;
+
+                    return strlen($part);
+                }]),
                 'headers' => ['Range' => 'bytes=0-'.(self::BYTES - 1), 'Accept' => 'image/*'],
                 'curl' => [CURLOPT_RESOLVE => [$host.':'.$port.':'.(str_contains($ip, ':') ? '['.$ip.']' : $ip)]],
             ]);
+        } catch (GuzzleException) {
+            // Also when it hung up at the limit: the size is in what has come.
+        }
 
-            if (! in_array($response->getStatusCode(), [200, 206], true)) {
-                return null;
-            }
-
-            $body = $response->getBody();
-            $data = '';
-
-            while (! $body->eof() && strlen($data) < self::BYTES) {
-                $data .= $body->read(self::BYTES - strlen($data));
-            }
-
-            $body->close();
-        } catch (\Throwable) {
+        if (! in_array($status, [200, 206], true) || $data === '') {
             return null;
         }
 
@@ -109,13 +121,19 @@ final class MeasureCover extends AbstractJob
      * CGNAT 100.64/10 and the documentation and benchmark ranges, which the
      * private/reserved flags let through), never NAT64 (64:ff9b::/96 and
      * 64:ff9b:1::/48 reach IPv4 addresses, 127.0.0.1 included), and never a
-     * numeric host in a non-canonical form (0177.0.0.1, 0x7f.1, 2130706433).
+     * numeric host in a non-canonical form (0177.0.0.1, 0x7f.1, 2130706433), nor
+     * one with a dot at the end, which cURL takes for another host than the one
+     * the address was given for.
      */
     public static function publicAddress(string $host): ?string
     {
         $host = trim($host, '[]');
 
         if (! filter_var($host, FILTER_VALIDATE_IP) && preg_match('/^(0x[0-9a-f]+|\d+)(\.(0x[0-9a-f]+|\d+)){0,3}$/i', $host)) {
+            return null;
+        }
+
+        if (str_ends_with($host, '.')) {
             return null;
         }
 
@@ -132,11 +150,32 @@ final class MeasureCover extends AbstractJob
         }
 
         foreach ($addresses as $address) {
-            if (! filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE) || preg_match('/^64:ff9b:/i', $address)) {
+            if (! self::isPublic($address)) {
                 return null;
             }
         }
 
         return $addresses[0];
+    }
+
+    private static function isPublic(string $ip): bool
+    {
+        if (! filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_GLOBAL_RANGE | FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            return false;
+        }
+
+        $bytes = (string) inet_pton($ip);
+
+        if (strlen($bytes) === 4) {
+            // Multicast and above; Azure's internal service has a public-looking address.
+            return ord($bytes[0]) < 224 && $ip !== '168.63.129.16';
+        }
+
+        // Of IPv6, the public space only (2000::/3), without the parts that
+        // carry an IPv4 address inside (Teredo, 6to4) and the one for examples.
+        return (ord($bytes[0]) & 0xE0) === 0x20
+            && ! str_starts_with($bytes, "\x20\x01\x00\x00")
+            && ! str_starts_with($bytes, "\x20\x02")
+            && ! (str_starts_with($bytes, "\x3F\xFF") && ord($bytes[2]) < 0x10);
     }
 }
